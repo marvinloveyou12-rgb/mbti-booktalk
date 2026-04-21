@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBTI 선택 — MBTI Book Talk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    body { background: linear-gradient(160deg, #F0EEFF, #F8F7FF); min-height: 100vh; }
+    .select-page {
+      min-height: 100vh; padding: 100px 24px 60px;
+      display: flex; align-items: flex-start; justify-content: center;
+    }
+    .select-card {
+      background: white; border-radius: 32px;
+      padding: 48px; max-width: 720px; width: 100%;
+      box-shadow: 0 20px 60px rgba(108,99,255,0.15);
+    }
+    .select-header { text-align: center; margin-bottom: 40px; }
+    .select-header h1 { font-size: 28px; font-weight: 900; letter-spacing: -0.8px; margin-bottom: 10px; }
+    .select-header p { color: #6B7280; font-size: 15px; }
+
+    /* Dimension selector */
+    .dim-group { margin-bottom: 28px; }
+    .dim-label {
+      font-size: 13px; font-weight: 700; color: #6C63FF;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      margin-bottom: 12px; display: block;
+    }
+    .dim-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .dim-btn {
+      padding: 18px 20px; border-radius: 14px;
+      border: 2px solid rgba(108,99,255,0.12);
+      background: white; cursor: pointer; transition: all 0.2s ease;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .dim-btn:hover { border-color: #6C63FF; background: rgba(108,99,255,0.03); }
+    .dim-btn.selected {
+      border-color: #6C63FF;
+      background: linear-gradient(135deg, rgba(108,99,255,0.06), rgba(167,139,250,0.06));
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.12);
+    }
+    .dim-btn.selected::after {
+      content: '✓'; position: absolute; top: 8px; right: 12px;
+      font-size: 14px; color: #6C63FF; font-weight: 900;
+    }
+    .dim-letter { font-size: 26px; font-weight: 900; color: #6C63FF; margin-bottom: 4px; }
+    .dim-name { font-size: 13px; font-weight: 700; color: #1E1B4B; }
+    .dim-desc { font-size: 11px; color: #9CA3AF; margin-top: 3px; }
+
+    .result-preview {
+      background: linear-gradient(135deg, #F0EEFF, #EFF8FF);
+      border-radius: 20px; padding: 24px;
+      text-align: center; margin: 32px 0;
+      border: 1.5px dashed rgba(108,99,255,0.2);
+      min-height: 120px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .result-type {
+      font-size: 48px; font-weight: 900; letter-spacing: 4px;
+      background: linear-gradient(135deg, #6C63FF, #A78BFA);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .result-nickname { font-size: 16px; color: #6B7280; margin-top: 8px; }
+    .result-hint { font-size: 14px; color: #C4B5FD; }
+
+    .confirm-btn {
+      width: 100%; padding: 20px; border-radius: 16px;
+      background: linear-gradient(135deg, #6C63FF, #A78BFA);
+      color: white; font-size: 17px; font-weight: 800;
+      border: none; cursor: pointer; transition: all 0.3s ease;
+      box-shadow: 0 8px 24px rgba(108,99,255,0.3);
+    }
+    .confirm-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(108,99,255,0.4); }
+    .confirm-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: #9CA3AF; font-size: 14px; text-decoration: none;
+      position: fixed; top: 24px; left: 24px;
+      padding: 8px 16px; background: white;
+      border-radius: 50px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: all 0.2s;
+    }
+    .back-link:hover { color: #6C63FF; }
+  </style>
+</head>
+<body>
+
+<a href="../index.html" class="back-link">← 홈으로</a>
+
+<div class="select-page">
+  <div class="select-card">
+    <div class="select-header">
+      <h1>나의 MBTI를 선택해요</h1>
+      <p>검사 결과를 기반으로 4가지 항목을 선택해주세요</p>
+    </div>
+
+    <!-- E / I -->
+    <div class="dim-group">
+      <span class="dim-label">에너지 방향</span>
+      <div class="dim-options">
+        <button class="dim-btn" data-dim="EI" data-val="E" onclick="select(this)">
+          <div class="dim-letter">E</div>
+          <div class="dim-name">외향형</div>
+          <div class="dim-desc">활동적, 사교적, 표현적</div>
+        </button>
+        <button class="dim-btn" data-dim="EI" data-val="I" onclick="select(this)">
+          <div class="dim-letter">I</div>
+          <div class="dim-name">내향형</div>
+          <div class="dim-desc">조용함, 집중적, 사색적</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- S / N -->
+    <div class="dim-group">
+      <span class="dim-label">인식 방식</span>
+      <div class="dim-options">
+        <button class="dim-btn" data-dim="SN" data-val="S" onclick="select(this)">
+          <div class="dim-letter">S</div>
+          <div class="dim-name">감각형</div>
+          <div class="dim-desc">현실적, 구체적, 경험 중시</div>
+        </button>
+        <button class="dim-btn" data-dim="SN" data-val="N" onclick="select(this)">
+          <div class="dim-letter">N</div>
+          <div class="dim-name">직관형</div>
+          <div class="dim-desc">상상력, 미래 지향, 가능성</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- T / F -->
+    <div class="dim-group">
+      <span class="dim-label">판단 기준</span>
+      <div class="dim-options">
+        <button class="dim-btn" data-dim="TF" data-val="T" onclick="select(this)">
+          <div class="dim-letter">T</div>
+          <div class="dim-name">사고형</div>
+          <div class="dim-desc">논리적, 분석적, 객관적</div>
+        </button>
+        <button class="dim-btn" data-dim="TF" data-val="F" onclick="select(this)">
+          <div class="dim-letter">F</div>
+          <div class="dim-name">감정형</div>
+          <div class="dim-desc">공감, 감성적, 관계 중시</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- J / P -->
+    <div class="dim-group">
+      <span class="dim-label">생활 방식</span>
+      <div class="dim-options">
+        <button class="dim-btn" data-dim="JP" data-val="J" onclick="select(this)">
+          <div class="dim-letter">J</div>
+          <div class="dim-name">판단형</div>
+          <div class="dim-desc">계획적, 체계적, 결단력</div>
+        </button>
+        <button class="dim-btn" data-dim="JP" data-val="P" onclick="select(this)">
+          <div class="dim-letter">P</div>
+          <div class="dim-name">인식형</div>
+          <div class="dim-desc">유연함, 즉흥적, 적응력</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Result Preview -->
+    <div class="result-preview">
+      <div class="result-type" id="resultType">? ? ? ?</div>
+      <div class="result-nickname" id="resultNickname"></div>
+      <div class="result-hint" id="resultHint">위에서 성격 유형을 선택해주세요</div>
+    </div>
+
+    <button class="confirm-btn" id="confirmBtn" disabled onclick="confirm()">
+      이 유형으로 책 추천 받기 →
+    </button>
+  </div>
+</div>
+
+<script>
+const NICKNAMES = {
+  INTJ: '용의주도한 전략가', INTP: '논리적인 사색가',
+  ENTJ: '대담한 통솔자', ENTP: '뜨거운 논쟁가',
+  INFJ: '선의의 옹호자', INFP: '열정적인 중재자',
+  ENFJ: '정의로운 사회운동가', ENFP: '재기발랄한 활동가',
+  ISTJ: '청렴결백한 논리주의자', ISFJ: '용감한 수호자',
+  ESTJ: '엄격한 관리자', ESFJ: '사교적인 외교관',
+  ISTP: '만능 재주꾼', ISFP: '호기심 많은 예술가',
+  ESTP: '모험을 즐기는 사업가', ESFP: '자유로운 영혼의 연예인',
+};
+
+const selected = { EI: null, SN: null, TF: null, JP: null };
+
+function select(btn) {
+  const dim = btn.dataset.dim;
+  const val = btn.dataset.val;
+  selected[dim] = val;
+
+  // Update UI
+  btn.closest('.dim-options').querySelectorAll('.dim-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  updatePreview();
+}
+
+function updatePreview() {
+  const { EI, SN, TF, JP } = selected;
+  const letters = [EI, SN, TF, JP];
+  const filled = letters.filter(Boolean).length;
+
+  if (filled === 4) {
+    const type = letters.join('');
+    document.getElementById('resultType').textContent = type;
+    document.getElementById('resultNickname').textContent = NICKNAMES[type] || '';
+    document.getElementById('resultHint').textContent = '맞나요? 아래 버튼을 눌러 도서 추천을 받으세요!';
+    document.getElementById('confirmBtn').disabled = false;
+  } else {
+    const display = letters.map(l => l || '?').join(' ');
+    document.getElementById('resultType').textContent = display;
+    document.getElementById('resultNickname').textContent = '';
+    document.getElementById('resultHint').textContent = `${4 - filled}개 더 선택해주세요`;
+    document.getElementById('confirmBtn').disabled = true;
+  }
+}
+
+function confirm() {
+  const { EI, SN, TF, JP } = selected;
+  if (!EI || !SN || !TF || !JP) return;
+  const type = [EI, SN, TF, JP].join('');
+  const age = new URLSearchParams(location.search).get('age') || sessionStorage.getItem('mbti_age') || '';
+  sessionStorage.setItem('mbti_type', type);
+  sessionStorage.setItem('mbti_age', age);
+  location.href = `recommendations.html?type=${type}&age=${age}`;
+}
+</script>
+</body>
+</html>

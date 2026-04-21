@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBTI Book Talk — 나의 성격 유형 맞춤 독서</title>
+  <meta name="description" content="MBTI 성격 유형에 맞는 책을 추천받고, 같은 유형의 친구들과 독서 경험을 공유하세요." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Landing-page-only styles */
+    .books-float {
+      margin-top: 64px;
+      display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+      animation: fadeSlideUp 0.6s 0.5s ease both;
+    }
+    .book-float-item {
+      width: 80px;
+      background: white; border-radius: 10px; overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      transform-origin: bottom center;
+    }
+    .book-float-item:nth-child(1) { transform: rotate(-8deg) translateY(8px); }
+    .book-float-item:nth-child(2) { transform: rotate(-3deg) translateY(4px); }
+    .book-float-item:nth-child(3) { transform: rotate(0deg); }
+    .book-float-item:nth-child(4) { transform: rotate(3deg) translateY(4px); }
+    .book-float-item:nth-child(5) { transform: rotate(8deg) translateY(8px); }
+    .book-float-item .spine {
+      height: 108px;
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
+    }
+
+    .stats-row {
+      display: flex; gap: 40px; justify-content: center;
+      margin-top: 60px; flex-wrap: wrap;
+      animation: fadeSlideUp 0.6s 0.4s ease both;
+    }
+    .stat-item { text-align: center; }
+    .stat-num { font-size: 28px; font-weight: 900; color: var(--primary); }
+    .stat-label { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+
+    .scrolldown-hint {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: var(--text-light); font-size: 12px;
+      animation: bounce 2s ease infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(8px); }
+    }
+    .scrolldown-arrow { font-size: 20px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">📚</div>
+    <span class="nav-logo-text">MBTI <span>Book Talk</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="pages/community.html">커뮤니티</a>
+    <a href="pages/search.html">책 검색</a>
+    <a href="pages/community.html" class="btn-nav">내 유형 방 →</a>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-blob hero-blob-3"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      MBTI × 독서의 새로운 만남
+    </div>
+
+    <h1 class="hero-title">
+      나의 성격에 딱 맞는<br/>
+      <span class="highlight">책이 기다려요</span>
+    </h1>
+
+    <p class="hero-desc">
+      MBTI 성격 유형 검사를 통해 맞춤 도서를 추천받고,<br/>
+      같은 유형의 친구들과 독서 경험을 공유하세요.
+    </p>
+
+    <div class="hero-cta-group">
+      <span class="cta-label">지금 시작하기</span>
+      <div class="cta-buttons">
+        <!-- 어린이용: testmoa.com -->
+        <a href="pages/age-select.html?age=child" class="btn-cta btn-child">
+          <span class="btn-cta-icon">🧒</span>
+          <span class="btn-cta-text">
+            <span class="btn-cta-title">어린이 이용</span>
+            <span class="btn-cta-sub">초등학생 (10문항 검사)</span>
+          </span>
+        </a>
+        <!-- 청소년/성인: kmbti.co.kr -->
+        <a href="pages/age-select.html?age=teen" class="btn-cta btn-teen">
+          <span class="btn-cta-icon">🧑‍🎓</span>
+          <span class="btn-cta-text">
+            <span class="btn-cta-title">청소년 이용</span>
+            <span class="btn-cta-sub">중·고등학생 (MBTI 검사)</span>
+          </span>
+        </a>
+        <!-- 이미 알고 있어요 -->
+        <a href="pages/mbti-select.html" class="btn-cta btn-known">
+          <span class="btn-cta-icon">✨</span>
+          <span class="btn-cta-text">
+            <span class="btn-cta-title">이미 알고 있어요</span>
+            <span class="btn-cta-sub">내 MBTI 바로 입력</span>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 떠다니는 책 미니어처 -->
+    <div class="books-float">
+      <div class="book-float-item">
+        <div class="spine" style="background:linear-gradient(135deg,#FEE2E2,#FCA5A5)">📖</div>
+      </div>
+      <div class="book-float-item">
+        <div class="spine" style="background:linear-gradient(135deg,#EDE9FE,#C4B5FD)">📗</div>
+      </div>
+      <div class="book-float-item">
+        <div class="spine" style="background:linear-gradient(135deg,#DBEAFE,#93C5FD)">📘</div>
+      </div>
+      <div class="book-float-item">
+        <div class="spine" style="background:linear-gradient(135deg,#D1FAE5,#6EE7B7)">📙</div>
+      </div>
+      <div class="book-float-item">
+        <div class="spine" style="background:linear-gradient(135deg,#FEF3C7,#FCD34D)">📕</div>
+      </div>
+    </div>
+
+    <!-- 통계 -->
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-num">16</div>
+        <div class="stat-label">MBTI 유형별 방</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">3가지</div>
+        <div class="stat-label">연령대 맞춤</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">무료</div>
+        <div class="stat-label">회원가입 불필요</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrolldown-hint">
+    <span>더 알아보기</span>
+    <span class="scrolldown-arrow">↓</span>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="features">
+  <div class="section-header">
+    <div class="section-tag">주요 기능</div>
+    <h2 class="section-title">왜 MBTI Book Talk인가요?</h2>
+    <p class="section-desc">단순한 도서 추천을 넘어, 감정을 나누는 참여형 플랫폼</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#FEE2E2">🎯</div>
+      <h3 class="feature-title">MBTI 맞춤 추천</h3>
+      <p class="feature-desc">16가지 성격 유형에 맞게 엄선된 도서 목록을 제공해요. 나와 비슷한 성향의 친구들이 공감한 책을 만나보세요.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#EDE9FE">❤️</div>
+      <h3 class="feature-title">공감 하트 투표</h3>
+      <p class="feature-desc">단순 평점이 아닌 '이 책이 좋았어요!' 감정적 공감 투표로 더 진솔한 도서 랭킹을 만들어 가요.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#D1FAE5">📚</div>
+      <h3 class="feature-title">알라딘 도서 검색</h3>
+      <p class="feature-desc">알라딘 API를 활용해 원하는 책을 검색하고 MBTI 방에 추천 도서로 추가할 수 있어요.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#DBEAFE">🏫</div>
+      <h3 class="feature-title">도서관 소장 확인</h3>
+      <p class="feature-desc">학교 도서관(순천동산초, 고창고 등) 및 지역 도서관(전북대도서관 등)의 소장 여부를 확인할 수 있어요.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#FEF3C7">🏠</div>
+      <h3 class="feature-title">MBTI별 독서 방</h3>
+      <p class="feature-desc">16개 MBTI 유형별 전용 방에서 같은 성향의 친구들과 도서 추천 및 독서 경험을 공유하세요.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon" style="background:#FCE7F3">🙌</div>
+      <h3 class="feature-title">익명 참여</h3>
+      <p class="feature-desc">회원가입 없이 무기명으로 참여할 수 있어 부담 없이 시작할 수 있어요. 접근성이 최우선이에요.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== USER FLOW ===== -->
+<section class="flow-section">
+  <div class="section-header">
+    <div class="section-tag">사용 방법</div>
+    <h2 class="section-title">4단계로 완성되는 독서 여정</h2>
+  </div>
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="flow-step-num">1</div>
+      <div class="flow-step-title">대상 선택</div>
+      <div class="flow-step-desc">어린이 / 청소년<br/>이미 알고 있어요</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">2</div>
+      <div class="flow-step-title">MBTI 검사</div>
+      <div class="flow-step-desc">연령대별 맞춤<br/>10문항 검사</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">3</div>
+      <div class="flow-step-title">도서 추천</div>
+      <div class="flow-step-desc">유형별 맞춤<br/>도서 목록 확인</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-num">4</div>
+      <div class="flow-step-title">공유 & 추가</div>
+      <div class="flow-step-desc">하트 투표 &<br/>책 추천 참여</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== MBTI TYPES PREVIEW ===== -->
+<section class="types-section">
+  <div class="section-header">
+    <div class="section-tag">16가지 유형</div>
+    <h2 class="section-title">나의 MBTI 방에 입장하세요</h2>
+    <p class="section-desc">모든 유형별로 전용 독서 방이 준비되어 있어요</p>
+  </div>
+  <div class="types-grid" id="typesGrid"></div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-logo">MBTI <span>Book Talk</span></div>
+  <p class="footer-text">
+    MBTI 성격 유형을 기반으로 한 참여형 독서 플랫폼<br/>
+    도서 데이터: 알라딘 API | 무료 · 익명 · 누구나
+  </p>
+</footer>
+
+<script>
+const MBTI_TYPES = [
+  { type: 'INTJ', nickname: '용의주도한 전략가' },
+  { type: 'INTP', nickname: '논리적인 사색가' },
+  { type: 'ENTJ', nickname: '대담한 통솔자' },
+  { type: 'ENTP', nickname: '뜨거운 논쟁가' },
+  { type: 'INFJ', nickname: '선의의 옹호자' },
+  { type: 'INFP', nickname: '열정적인 중재자' },
+  { type: 'ENFJ', nickname: '정의로운 사회운동가' },
+  { type: 'ENFP', nickname: '재기발랄한 활동가' },
+  { type: 'ISTJ', nickname: '청렴결백한 논리주의자' },
+  { type: 'ISFJ', nickname: '용감한 수호자' },
+  { type: 'ESTJ', nickname: '엄격한 관리자' },
+  { type: 'ESFJ', nickname: '사교적인 외교관' },
+  { type: 'ISTP', nickname: '만능 재주꾼' },
+  { type: 'ISFP', nickname: '호기심 많은 예술가' },
+  { type: 'ESTP', nickname: '모험을 즐기는 사업가' },
+  { type: 'ESFP', nickname: '자유로운 영혼의 연예인' },
+];
+
+const grid = document.getElementById('typesGrid');
+MBTI_TYPES.forEach(({ type, nickname }) => {
+  const a = document.createElement('a');
+  a.className = 'type-chip';
+  a.href = `pages/recommendations.html?type=${type}`;
+  a.innerHTML = `<div class="type-chip-name">${type}</div><div class="type-chip-desc">${nickname}</div>`;
+  grid.appendChild(a);
+});
+
+// Scroll animation
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('animate'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.feature-card, .flow-step, .type-chip').forEach(el => {
+  observer.observe(el);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>도서 상세 — MBTI Book Talk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    body { background: #F8F7FF; }
+    .detail-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 28px;
+      background: rgba(248,247,255,0.9); backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(108,99,255,0.08);
+    }
+    .back-btn {
+      display: flex; align-items: center; gap: 6px;
+      color: #6B7280; font-size: 14px; text-decoration: none;
+      font-weight: 500; transition: color 0.2s;
+    }
+    .back-btn:hover { color: #6C63FF; }
+
+    .detail-hero {
+      padding: 100px 24px 48px;
+      background: linear-gradient(160deg, #F0EEFF, #F8F7FF);
+    }
+    .detail-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; gap: 48px; align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .detail-cover {
+      width: 200px; flex-shrink: 0;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 20px 48px rgba(0,0,0,0.18);
+      aspect-ratio: 3/4;
+      background: linear-gradient(135deg, #EDE9FE, #DBEAFE);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .detail-cover-emoji { font-size: 72px; }
+    .detail-info { flex: 1; min-width: 260px; }
+    .detail-mbti-tag {
+      display: inline-block; margin-bottom: 12px;
+      font-size: 13px; font-weight: 700; padding: 5px 14px; border-radius: 50px;
+      background: rgba(108,99,255,0.08); color: #6C63FF;
+    }
+    .detail-title {
+      font-size: clamp(22px, 4vw, 30px); font-weight: 900;
+      letter-spacing: -0.5px; margin-bottom: 8px; line-height: 1.3;
+    }
+    .detail-author { font-size: 15px; color: #6B7280; margin-bottom: 6px; }
+    .detail-publisher { font-size: 14px; color: #9CA3AF; margin-bottom: 24px; }
+
+    .detail-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .heart-big {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 28px; border-radius: 50px;
+      background: white; border: 2px solid #FCA5A5;
+      color: #EF4444; font-size: 15px; font-weight: 800;
+      cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(239,68,68,0.15);
+    }
+    .heart-big:hover, .heart-big.liked {
+      background: #EF4444; color: white; border-color: #EF4444;
+      box-shadow: 0 8px 24px rgba(239,68,68,0.3);
+    }
+    .heart-big-icon { font-size: 20px; }
+    .aladin-link {
+      display: flex; align-items: center; gap: 8px;
+      padding: 14px 24px; border-radius: 50px;
+      background: #6C63FF; color: white; font-size: 14px; font-weight: 700;
+      text-decoration: none; transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(108,99,255,0.3);
+    }
+    .aladin-link:hover { background: #4A42D0; transform: translateY(-2px); }
+
+    .detail-desc {
+      font-size: 15px; color: #4B5563; line-height: 1.8;
+      padding: 20px; background: white; border-radius: 16px;
+      border: 1px solid rgba(108,99,255,0.08);
+      margin-bottom: 24px;
+    }
+
+    .library-section-detail {
+      max-width: 900px; margin: 0 auto;
+      padding: 0 24px 48px;
+    }
+    .library-card-sm {
+      background: white; border-radius: 16px; padding: 24px;
+      border: 1px solid rgba(108,99,255,0.08);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    }
+    .library-title-sm { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    .library-hint { font-size: 13px; color: #9CA3AF; margin-bottom: 14px; }
+    .library-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lib-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; border-radius: 50px; font-size: 13px; font-weight: 600;
+      text-decoration: none; transition: all 0.2s;
+      border: 1.5px solid rgba(108,99,255,0.15); color: #4B5563; background: white;
+    }
+    .lib-btn:hover { border-color: #6C63FF; color: #6C63FF; transform: translateY(-2px); }
+
+    /* My Review */
+    .review-section {
+      max-width: 900px; margin: 0 auto; padding: 0 24px 80px;
+    }
+    .review-title { font-size: 20px; font-weight: 800; margin-bottom: 20px; }
+    .review-form {
+      background: white; border-radius: 20px; padding: 28px;
+      border: 1px solid rgba(108,99,255,0.08);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+      margin-bottom: 24px;
+    }
+    .sympathy-row {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .sympathy-label { font-size: 14px; font-weight: 700; color: #4B5563; }
+    .sympathy-opts { display: flex; gap: 8px; }
+    .sympathy-btn {
+      font-size: 24px; cursor: pointer; transition: transform 0.2s;
+      border: none; background: none; padding: 4px 8px; border-radius: 10px;
+      opacity: 0.4;
+    }
+    .sympathy-btn:hover, .sympathy-btn.selected { transform: scale(1.3); opacity: 1; }
+
+    .review-textarea {
+      width: 100%; min-height: 100px; padding: 16px;
+      border: 1.5px solid rgba(108,99,255,0.15); border-radius: 12px;
+      font-size: 14px; font-family: inherit; resize: vertical;
+      outline: none; transition: border-color 0.2s; line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    .review-textarea:focus { border-color: #6C63FF; box-shadow: 0 0 0 3px rgba(108,99,255,0.1); }
+    .review-submit {
+      padding: 12px 28px; border-radius: 50px;
+      background: linear-gradient(135deg, #6C63FF, #A78BFA);
+      color: white; font-size: 14px; font-weight: 700;
+      border: none; cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(108,99,255,0.3);
+    }
+    .review-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(108,99,255,0.4); }
+
+    .reviews-list { display: flex; flex-direction: column; gap: 16px; }
+    .review-item {
+      background: white; border-radius: 16px; padding: 20px;
+      border: 1px solid rgba(108,99,255,0.07);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .reviewer-mbti {
+      font-size: 13px; font-weight: 800; color: #6C63FF;
+      background: rgba(108,99,255,0.08); padding: 4px 10px; border-radius: 50px;
+    }
+    .review-sympathy { font-size: 18px; }
+    .review-date { font-size: 12px; color: #9CA3AF; margin-left: auto; }
+    .review-text { font-size: 14px; color: #4B5563; line-height: 1.7; }
+  </style>
+</head>
+<body>
+
+<nav class="detail-nav">
+  <a href="javascript:history.back()" class="back-btn">← 뒤로</a>
+  <span style="font-size:15px;font-weight:800;color:#1E1B4B">도서 상세</span>
+  <a href="community.html" style="font-size:14px;color:#6C63FF;text-decoration:none;font-weight:600;">커뮤니티</a>
+</nav>
+
+<section class="detail-hero">
+  <div class="detail-inner">
+    <div class="detail-cover" id="coverWrap">
+      <div class="detail-cover-emoji">📖</div>
+    </div>
+    <div class="detail-info">
+      <span class="detail-mbti-tag" id="mbtiTag">INFP 추천</span>
+      <h1 class="detail-title" id="detailTitle">책 제목</h1>
+      <p class="detail-author" id="detailAuthor">저자</p>
+      <p class="detail-publisher" id="detailPublisher"></p>
+
+      <div class="detail-actions">
+        <button class="heart-big" id="heartBtn" onclick="handleHeart()">
+          <span class="heart-big-icon">🤍</span>
+          <span id="heartCount">0</span>명이 공감
+        </button>
+        <a href="#" class="aladin-link" id="aladinLink" target="_blank">
+          📖 알라딘에서 보기
+        </a>
+      </div>
+
+      <div class="detail-desc" id="detailDesc">
+        도서 정보를 불러오는 중입니다...
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Library Section -->
+<div class="library-section-detail">
+  <div class="library-card-sm">
+    <h3 class="library-title-sm">🏫 도서관에서 찾기</h3>
+    <p class="library-hint">아래 링크를 클릭해 도서관 사이트에서 소장 여부를 확인하세요.</p>
+    <div class="library-btns" id="libraryBtns"></div>
+  </div>
+</div>
+
+<!-- Review Section -->
+<div class="review-section">
+  <h2 class="review-title">💬 독서 후기 남기기</h2>
+  <div class="review-form">
+    <div class="sympathy-row">
+      <span class="sympathy-label">이 책의 온도는?</span>
+      <div class="sympathy-opts">
+        <button class="sympathy-btn" data-val="🔥" onclick="selectSympathy(this)" title="완전 좋아요!">🔥</button>
+        <button class="sympathy-btn" data-val="☀️" onclick="selectSympathy(this)" title="따뜻해요">☀️</button>
+        <button class="sympathy-btn" data-val="🌤️" onclick="selectSympathy(this)" title="괜찮아요">🌤️</button>
+        <button class="sympathy-btn" data-val="❄️" onclick="selectSympathy(this)" title="별로였어요">❄️</button>
+      </div>
+    </div>
+    <textarea class="review-textarea" id="reviewText"
+      placeholder="이 책을 읽고 어떤 감정을 느꼈나요? 솔직하게 적어보세요!"></textarea>
+    <button class="review-submit" onclick="submitReview()">후기 남기기 ✨</button>
+  </div>
+
+  <div class="reviews-list" id="reviewsList"></div>
+</div>
+
+<script src="../js/data.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const isbn = params.get('isbn');
+const mbtiType = params.get('type') || sessionStorage.getItem('mbti_type') || 'INFP';
+
+let currentBook = null;
+let selectedSympathy = '';
+
+// Load book data
+function loadBook() {
+  // Try session storage first
+  const stored = sessionStorage.getItem('current_book');
+  if (stored) {
+    currentBook = JSON.parse(stored);
+    renderBook(currentBook);
+  }
+
+  // Try to fetch from Aladin for richer data
+  if (isbn) fetchBookDetail(isbn);
+}
+
+function fetchBookDetail(isbn) {
+  const callbackName = 'bookCallback_' + Math.random().toString(36).slice(2);
+  const script = document.createElement('script');
+  const url = `https://www.aladin.us/ttb/api/ItemLookUp.aspx?ttbkey=${ALADIN_API_KEY}&itemIdType=ISBN&ItemId=${isbn}&output=JS&Version=20131101&CallBack=${callbackName}`;
+
+  window[callbackName] = function(data) {
+    document.head.removeChild(script);
+    delete window[callbackName];
+    if (data?.item?.[0]) {
+      currentBook = {
+        isbn,
+        title: data.item[0].title,
+        author: data.item[0].author,
+        publisher: data.item[0].publisher,
+        cover: data.item[0].cover,
+        description: data.item[0].description,
+        link: data.item[0].link,
+      };
+      renderBook(currentBook);
+    }
+  };
+  script.onerror = () => {};
+  script.src = url;
+  document.head.appendChild(script);
+}
+
+function renderBook(book) {
+  document.title = `${book.title} — MBTI Book Talk`;
+  document.getElementById('detailTitle').textContent = book.title || '제목 없음';
+  document.getElementById('detailAuthor').textContent = book.author || '';
+  document.getElementById('detailPublisher').textContent = book.publisher ? `출판사: ${book.publisher}` : '';
+  document.getElementById('detailDesc').textContent = book.description || '도서 설명이 없습니다.';
+  document.getElementById('mbtiTag').textContent = `${mbtiType} 추천`;
+  document.getElementById('aladinLink').href = book.link || `https://www.aladin.co.kr/search/wsearchresult.aspx?SearchWord=${encodeURIComponent(book.title)}`;
+
+  // Cover
+  if (book.cover) {
+    document.getElementById('coverWrap').innerHTML = `<img src="${book.cover}" alt="${book.title}" onerror="this.parentNode.innerHTML='<div class=detail-cover-emoji>📖</div>'">`;
+  }
+
+  // Hearts
+  const hearts = getHeart(isbn, mbtiType);
+  document.getElementById('heartCount').textContent = hearts;
+  if (hearts > 0) {
+    const btn = document.getElementById('heartBtn');
+    btn.classList.add('liked');
+    btn.querySelector('.heart-big-icon').textContent = '❤️';
+  }
+
+  // Library links with book title
+  renderLibraryLinks(book.title);
+}
+
+function renderLibraryLinks(title) {
+  const libraries = [
+    { name: '순천동산초', url: `https://school.gyo6.net/sdschool/lib/search?search=${encodeURIComponent(title)}` },
+    { name: '고창고', url: `https://www.aladin.co.kr/search/wsearchresult.aspx?SearchWord=${encodeURIComponent(title)}` },
+    { name: '전북대도서관', url: `https://lib.jbnu.ac.kr/search?query=${encodeURIComponent(title)}` },
+    { name: '국립중앙도서관', url: `https://www.nl.go.kr/nl/search/SearchDetail.do?q=${encodeURIComponent(title)}` },
+    { name: '알라딘', url: `https://www.aladin.co.kr/search/wsearchresult.aspx?SearchWord=${encodeURIComponent(title)}` },
+  ];
+
+  const container = document.getElementById('libraryBtns');
+  libraries.forEach(lib => {
+    const a = document.createElement('a');
+    a.className = 'lib-btn';
+    a.href = lib.url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = `📚 ${lib.name}`;
+    container.appendChild(a);
+  });
+}
+
+function handleHeart() {
+  const count = toggleHeart(isbn, mbtiType);
+  const btn = document.getElementById('heartBtn');
+  document.getElementById('heartCount').textContent = count;
+  if (count > 0) {
+    btn.classList.add('liked');
+    btn.querySelector('.heart-big-icon').textContent = '❤️';
+  } else {
+    btn.classList.remove('liked');
+    btn.querySelector('.heart-big-icon').textContent = '🤍';
+  }
+}
+
+function selectSympathy(btn) {
+  document.querySelectorAll('.sympathy-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedSympathy = btn.dataset.val;
+}
+
+function submitReview() {
+  const text = document.getElementById('reviewText').value.trim();
+  if (!text) { alert('후기를 작성해주세요!'); return; }
+
+  const reviews = getReviews();
+  reviews.unshift({
+    mbti: mbtiType,
+    sympathy: selectedSympathy || '🌤️',
+    text,
+    date: new Date().toLocaleDateString('ko-KR'),
+  });
+  localStorage.setItem(`reviews_${isbn}`, JSON.stringify(reviews));
+  document.getElementById('reviewText').value = '';
+  selectedSympathy = '';
+  document.querySelectorAll('.sympathy-btn').forEach(b => b.classList.remove('selected'));
+  renderReviews();
+}
+
+function getReviews() {
+  return JSON.parse(localStorage.getItem(`reviews_${isbn}`) || '[]');
+}
+
+function renderReviews() {
+  const list = document.getElementById('reviewsList');
+  const reviews = getReviews();
+  if (!reviews.length) {
+    list.innerHTML = `<div style="text-align:center;padding:40px;color:#9CA3AF">
+      아직 후기가 없어요. 첫 후기를 남겨보세요! ✨
+    </div>`;
+    return;
+  }
+  list.innerHTML = reviews.map(r => `
+    <div class="review-item">
+      <div class="review-header">
+        <span class="reviewer-mbti">${r.mbti}</span>
+        <span class="review-sympathy">${r.sympathy}</span>
+        <span class="review-date">${r.date}</span>
+      </div>
+      <p class="review-text">${r.text}</p>
+    </div>
+  `).join('');
+}
+
+loadBook();
+renderReviews();
+</script>
+</body>
+</html>

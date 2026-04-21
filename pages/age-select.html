@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBTI 검사 — MBTI Book Talk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    .test-page {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 24px 60px;
+      background: linear-gradient(160deg, #F0EEFF 0%, #F8F7FF 60%);
+    }
+    .test-card {
+      background: white; border-radius: 32px;
+      padding: 56px 48px; max-width: 580px; width: 100%;
+      box-shadow: 0 20px 60px rgba(108,99,255,0.18);
+      border: 1px solid rgba(108,99,255,0.08);
+      text-align: center;
+    }
+    .test-icon { font-size: 72px; margin-bottom: 24px; display: block; }
+    .test-title { font-size: 30px; font-weight: 900; letter-spacing: -0.8px; margin-bottom: 12px; }
+    .test-desc { color: #6B7280; font-size: 16px; line-height: 1.7; margin-bottom: 40px; }
+
+    .test-options { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
+    .test-option-btn {
+      display: flex; align-items: center; gap: 16px;
+      padding: 20px 28px; border-radius: 16px;
+      border: 2px solid rgba(108,99,255,0.12);
+      background: white; cursor: pointer; transition: all 0.3s ease;
+      text-align: left; text-decoration: none; color: #1E1B4B;
+    }
+    .test-option-btn:hover {
+      border-color: #6C63FF;
+      background: rgba(108,99,255,0.04);
+      transform: translateX(6px);
+      box-shadow: 0 8px 24px rgba(108,99,255,0.12);
+    }
+    .test-option-icon { font-size: 36px; flex-shrink: 0; }
+    .test-option-text { flex: 1; }
+    .test-option-title { font-size: 17px; font-weight: 800; margin-bottom: 3px; }
+    .test-option-sub { font-size: 13px; color: #9CA3AF; }
+    .test-option-arrow { font-size: 20px; color: #6C63FF; }
+
+    .test-or-divider {
+      display: flex; align-items: center; gap: 16px;
+      color: #9CA3AF; font-size: 13px; margin-bottom: 20px;
+    }
+    .test-or-divider::before, .test-or-divider::after {
+      content: ''; flex: 1; height: 1px; background: #E5E7EB;
+    }
+
+    .result-input-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: #6C63FF; font-size: 14px; font-weight: 600;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .result-input-link:hover { gap: 12px; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: #9CA3AF; font-size: 14px; text-decoration: none;
+      position: fixed; top: 24px; left: 24px;
+      padding: 8px 16px; background: white;
+      border-radius: 50px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: all 0.2s;
+    }
+    .back-link:hover { color: #6C63FF; transform: translateX(-3px); }
+  </style>
+</head>
+<body>
+
+<a href="../index.html" class="back-link">← 홈으로</a>
+
+<div class="test-page">
+  <div class="test-card">
+    <span class="test-icon" id="pageIcon">🧒</span>
+    <h1 class="test-title" id="pageTitle">MBTI 검사 시작</h1>
+    <p class="test-desc" id="pageDesc">
+      나의 성격 유형을 알아보고 맞춤 도서를 추천받아요.<br/>
+      검사는 약 5~10분 정도 걸려요.
+    </p>
+
+    <div class="test-options" id="testOptions"></div>
+
+    <div class="test-or-divider">또는</div>
+
+    <a href="mbti-select.html" class="result-input-link">
+      이미 결과를 알고 있어요 →
+    </a>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const age = params.get('age') || 'teen';
+
+const config = {
+  child: {
+    icon: '🧒',
+    title: '어린이 MBTI 검사',
+    desc: '초등학생을 위한 쉽고 재미있는 MBTI 검사예요.\n질문이 친절하게 구성되어 있어요!',
+    options: [
+      {
+        icon: '🎈',
+        title: '어린이 MBTI 검사 (추천)',
+        sub: 'testmoa.com — 초등학생 맞춤 10문항',
+        url: 'https://testmoa.com/ko/test/mbti-test-child',
+        external: true,
+        color: '#FF6B6B',
+      },
+    ]
+  },
+  teen: {
+    icon: '🧑‍🎓',
+    title: '청소년 MBTI 검사',
+    desc: '중·고등학생을 위한 MBTI 성격 유형 검사예요.\n진로 교과서에 수록된 내용을 바탕으로 구성했어요.',
+    options: [
+      {
+        icon: '📝',
+        title: 'MBTI 성격 검사 (추천)',
+        sub: 'kmbti.co.kr — 정통 MBTI 검사',
+        url: 'https://kmbti.co.kr/MBTItest/index.html',
+        external: true,
+        color: '#4ECDC4',
+      },
+    ]
+  }
+};
+
+const c = config[age];
+document.getElementById('pageIcon').textContent = c.icon;
+document.getElementById('pageTitle').textContent = c.title;
+document.getElementById('pageDesc').textContent = c.desc;
+
+const container = document.getElementById('testOptions');
+c.options.forEach(opt => {
+  const a = document.createElement('a');
+  a.className = 'test-option-btn';
+  a.href = opt.url;
+  if (opt.external) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
+  // Store age for when they come back
+  a.addEventListener('click', () => {
+    sessionStorage.setItem('mbti_age', age);
+    // Show a reminder after click
+    setTimeout(() => {
+      if (confirm('검사 완료 후 결과(4글자)를 입력해주세요!\n결과 입력 페이지로 이동할까요?')) {
+        location.href = 'mbti-select.html?age=' + age;
+      }
+    }, 1000);
+  });
+  a.innerHTML = `
+    <span class="test-option-icon">${opt.icon}</span>
+    <span class="test-option-text">
+      <span class="test-option-title">${opt.title}</span>
+      <span class="test-option-sub">${opt.sub}</span>
+    </span>
+    <span class="test-option-arrow">→</span>
+  `;
+  container.appendChild(a);
+});
+
+// Also add "결과 직접 입력" option
+const divider = document.createElement('div');
+divider.style.cssText = 'text-align:center;padding:8px 0;color:#9CA3AF;font-size:13px;';
+divider.textContent = '검사 완료 후 결과를 아래에서 입력하세요';
+container.appendChild(divider);
+
+const inputBtn = document.createElement('a');
+inputBtn.className = 'test-option-btn';
+inputBtn.href = `mbti-select.html?age=${age}`;
+inputBtn.style.borderColor = 'rgba(108,99,255,0.25)';
+inputBtn.innerHTML = `
+  <span class="test-option-icon">✍️</span>
+  <span class="test-option-text">
+    <span class="test-option-title">결과 직접 입력</span>
+    <span class="test-option-sub">검사 결과 4글자를 직접 선택해요</span>
+  </span>
+  <span class="test-option-arrow">→</span>
+`;
+container.appendChild(inputBtn);
+</script>
+</body>
+</html>
